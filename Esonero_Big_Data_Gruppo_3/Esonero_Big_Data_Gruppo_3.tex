@@ -311,14 +311,6 @@ vengono creati una sola volta e riutilizzati per ogni record,
 evitando di allocare nuovi oggetti a ogni invocazione
 del metodo \texttt{map()}.
 
-L'aggregazione locale dei dati prima dello shuffle,
-tramite un Combiner o direttamente nel Mapper,
-è una possibile ottimizzazione: ridurrebbe il numero
-di coppie trasferite al Reducer, in modo particolare
-nei Job 2 e 3. Si è scelto di non adottarla per mantenere
-lo schema visto durante il corso; il suo possibile impatto
-è discusso nelle sezioni dei singoli job.
-
 \subsection{Misura dei tempi di esecuzione}
 \label{sec:tempi}
 
@@ -344,17 +336,6 @@ del giro si passa alla ripetizione successiva.
 In questo modo le tre misure di una stessa combinazione
 non sono consecutive e risentono meno delle condizioni
 momentanee della macchina.
-
-Prima della serie in modalità Local i file dei dataset
-sono stati letti una volta, in modo da caricarli
-nella cache del sistema operativo.
-Ciononostante, nella maggior parte dei casi la prima
-esecuzione del Job 1, che apre ciascuna serie di misure,
-è risultata la più lenta delle tre. Il rallentamento
-riguarda quindi l'inizio della serie in sé più che
-la lettura dei dati, ed è dovuto probabilmente
-all'avvio dei primi processi Java e al caricamento
-delle librerie di Hadoop (avvio \textit{a freddo}).
 
 \subsection{Raccolta di log e risultati}
 
@@ -412,12 +393,6 @@ Esonero_Big_Data/
 `-- tempi/         tempi-local.csv  tempi-pseudo.csv  tempi-yarn.csv
 \end{verbatim}
 
-\subsection{Verifica della correttezza}
-
-Per ciascun job e gruppo di dataset i file di output
-prodotti nelle tre configurazioni sono risultati
-identici byte per byte.
-
 \section{Job 1 - Individuazione dei video con un numero di dislike maggiore del numero di like}
 \subsection{Obiettivo}
 Il primo job ha l'obiettivo di individuare i titoli dei video per i quali il numero di \textit{dislike} è maggiore del numero di \textit{like}.
@@ -456,7 +431,10 @@ e \texttt{setReducerClass()}.
 Vengono inoltre specificati i tipi delle
 coppie chiave-valore prodotte dal Mapper
 e dal Reducer, utilizzando le classi
-\texttt{Text} e \texttt{NullWritable}.
+\texttt{Text} e \texttt{NullWritable},
+diversamente da quanto visto negli esempi a lezione
+con \texttt{wordcount} in cui associavamo ad ogni titolo
+un valore 1 che poi sarebbe servito per la somma.
 
 Il Driver riceve come primo argomento la cartella
 del gruppo di dataset e aggiunge come input,
@@ -506,7 +484,9 @@ seguenti operazioni:
     \item Verifica che il record contenga almeno dieci
     campi, quelli necessari per accedere alla colonna
     \texttt{dislikes}; in caso contrario il record
-    viene scartato.
+    viene scartato. Questo è fondamentale per evitare le righe
+    del CSV in cui, per qualche motivo, il contenuto si sviluppa
+    su più righe.  
     \item Estrae il campo \texttt{title} (indice 2),
     il campo \texttt{likes} (indice 8) e il campo
     \texttt{dislikes} (indice 9).
@@ -981,8 +961,7 @@ CSV più grandi vengono quindi divisi in più split.
 
 La prima esecuzione è stata più lenta delle altre due
 (ad esempio 10346 millisecondi contro 5310 e 5161
-per il Dataset A), per l'avvio a freddo descritto
-nella Sezione~\ref{sec:tempi}. Questo effetto alza
+per il Dataset A). Questo effetto alza
 le medie del Job 1 in modalità Local, soprattutto
 per i Dataset A e B.
 
@@ -1989,12 +1968,6 @@ anche l'identificativo 29 viene sempre tradotto; inoltre
 il Mapper non ha bisogno di sapere da quale Paese
 proviene ciascun record.
 
-Utilizzando invece il JSON di ciascun Paese, i 2638 record
-sarebbero stati scartati: la categoria vincente non
-sarebbe cambiata, ma \textit{Nonprofits \& Activism},
-rappresentata dai soli 57 record statunitensi,
-sarebbe salita al secondo posto in tutti i gruppi.
-
 \subsubsection{Il join tra CSV e JSON: la Distributed Cache}
 
 I file JSON sono molto piccoli (circa 8 KB ciascuno),
@@ -2007,36 +1980,6 @@ in una \texttt{HashMap}, e il metodo \texttt{map()}
 traduce l'identificativo di ciascun record nel titolo
 della categoria. In questo modo il join non richiede
 un job aggiuntivo e i dati dei JSON non passano dallo shuffle.
-
-Le alternative considerate sono riassunte
-nella Tabella~\ref{tab:job3alternative}.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{0.32\textwidth}|p{0.58\textwidth}|}
-\hline
-\textbf{Alternativa} & \textbf{Motivo per cui è stata scartata} \\
-\hline
-\textit{Reduce-side join}: CSV e JSON entrambi in input,
-unione nel Reducer &
-Tutti i record passerebbero dallo shuffle e servirebbe
-un secondo job per raggruppare per titolo; inoltre i JSON,
-distribuiti su più righe, non si prestano a essere
-letti riga per riga come input. \\
-\hline
-Dizionario passato tramite la \texttt{Configuration} &
-Adatto soltanto a dati minuscoli e sposta nel Driver
-la lettura dei JSON. \\
-\hline
-Dizionario scritto nel codice &
-Non utilizza i file JSON, come invece richiesto
-dalla traccia. \\
-\hline
-\end{tabular}
-\caption{Alternative valutate per il join tra CSV e JSON.}
-\label{tab:job3alternative}
-\end{table}
 
 Nel metodo \texttt{setup()} i file vengono aperti tramite
 il \texttt{FileSystem} associato al loro indirizzo:
@@ -2053,14 +1996,12 @@ e il campo \texttt{"title"} segue sempre il proprio
 per riga, ricordare l'ultimo identificativo incontrato
 e associarlo al titolo successivo.
 La soluzione è semplice ma dipende dalla formattazione
-dei file: un JSON scritto su una sola riga richiederebbe
+dei file: un JSON scritto su una sola riga avrebbe invece richiesto
 un vero parser.
 
 \subsubsection{Calcolo della media e tipi numerici}
 
-La media non è un'operazione associativa: la media
-di medie parziali è in generale diversa dalla media
-complessiva. Il Reducer calcola quindi, per ciascuna
+Il Reducer calcola, per ciascuna
 categoria, la somma delle visualizzazioni e il numero
 di record, ed effettua la divisione soltanto alla fine.
 
