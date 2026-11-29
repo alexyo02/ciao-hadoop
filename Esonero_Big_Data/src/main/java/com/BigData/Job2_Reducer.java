@@ -14,7 +14,7 @@ public class Job2_Reducer extends Reducer<Text, IntWritable, Text, IntWritable> 
 
     private static final int TOP_K = 5;
 
-    // Un canale con il numero delle sue occorrenze.
+    // Creo una classe per assegnare ad un canale il numero delle sue occorrenze.
     private static class ChannelCount {
 
         final String channel;

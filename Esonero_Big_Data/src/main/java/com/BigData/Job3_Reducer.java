@@ -16,7 +16,6 @@ public class Job3_Reducer extends Reducer<Text, LongWritable, Text, DoubleWritab
     @Override
     protected void reduce(Text key, Iterable<LongWritable> values, Context context) {
 
-        // long: la somma delle visualizzazioni supera il limite di un int.
         long sum = 0;
         long count = 0;
 

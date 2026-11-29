@@ -18,10 +18,9 @@ public class Job1_Driver {
             System.err.println("Uso: Job1_Driver <input_dir> <output_dir>");
             System.exit(1);
         }
-
+        //Funzione per il calcolo del tempo di esecuzione
         long startTime = System.currentTimeMillis();
-
-        // La modalità di esecuzione dipende dai file XML di configurazione.
+        //Creo il nuovo Job e lo rinomino
         Configuration conf = new Configuration();
         Job job = Job.getInstance(conf, "Job1_DislikeCounter");
         job.setJarByClass(Job1_Driver.class);
@@ -35,7 +34,7 @@ public class Job1_Driver {
         job.setOutputKeyClass(Text.class);
         job.setOutputValueClass(NullWritable.class);
 
-        // Come input usiamo solo i CSV: i JSON nella stessa cartella servono al Job 3.
+        // Come input usiamo solo i CSV: ignorando i JSON.
         Path inputDir = new Path(args[0]);
         FileSystem fs = inputDir.getFileSystem(conf);
         int csvCount = 0;

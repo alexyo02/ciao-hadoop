@@ -22,7 +22,6 @@ public class Job3_Driver {
 
         long startTime = System.currentTimeMillis();
 
-        // La modalità di esecuzione dipende dai file XML di configurazione.
         Configuration conf = new Configuration();
         Job job = Job.getInstance(conf, "Job3_MaxAverageViews");
         job.setJarByClass(Job3_Driver.class);
@@ -39,7 +38,7 @@ public class Job3_Driver {
         // Un solo Reducer vede tutte le categorie e può trovare il massimo globale.
         job.setNumReduceTasks(1);
 
-        // I CSV diventano l'input del job; i JSON, piccoli, vanno nella
+        // I CSV diventano l'input del job; i JSON, vanno nella
         // Distributed Cache così che ogni Mapper possa leggerli per intero.
         Path inputDir = new Path(args[0]);
         FileSystem fs = inputDir.getFileSystem(conf);

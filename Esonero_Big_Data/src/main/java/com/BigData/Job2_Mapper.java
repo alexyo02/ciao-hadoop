@@ -14,7 +14,6 @@ public class Job2_Mapper extends Mapper<LongWritable, Text, Text, IntWritable> {
     // Ogni record conta come un'occorrenza del suo canale.
     private static final IntWritable ONE = new IntWritable(1);
 
-    // Riutilizzato per ogni record, invece di creare un nuovo oggetto ogni volta.
     private final Text channel = new Text();
 
     @Override
@@ -23,14 +22,14 @@ public class Job2_Mapper extends Mapper<LongWritable, Text, Text, IntWritable> {
 
         String line = value.toString();
 
-        // Intestazione del CSV.
+        // Salto l'intestazione del CSV.
         if (line.startsWith("video_id,")) {
             return;
         }
 
         String[] fields = CSV_Parser.parseCsvLine(line);
 
-        // Righe che non arrivano alla colonna del canale.
+        // Scarto le righe che non arrivano alla colonna del canale.
         if (fields.length <= CHANNEL_COLUMN) {
             return;
         }

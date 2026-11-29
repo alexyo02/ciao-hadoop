@@ -3,8 +3,8 @@ package com.BigData;
 import java.util.ArrayList;
 import java.util.List;
 
-// Divide una riga CSV nei suoi campi. Le virgole racchiuse tra virgolette
-// (ad esempio nei titoli) fanno parte del campo; le virgolette vengono rimosse.
+// Divide una riga CSV nei suoi campi usando come discrimine se le virgole sono racchiuse
+// tra virgolette o meno
 public class CSV_Parser {
 
     public static String[] parseCsvLine(String line) {

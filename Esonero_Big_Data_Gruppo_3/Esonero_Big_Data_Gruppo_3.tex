@@ -13,6 +13,8 @@
 \usepackage{float}
 \usepackage{needspace}
 \usetikzlibrary{arrows.meta, positioning}
+% Link cliccabili: URL in blu, riferimenti interni invariati
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=black, citecolor=black]{hyperref}
 
 % Stile delle figure con la pipeline dei job
 \tikzset{
@@ -216,11 +218,7 @@ necessarie alla compilazione (\texttt{hadoop-common} e
 \texttt{hadoop-mapreduce-client-core}, versione 3.5.0)
 sono dichiarate nel file \texttt{pom.xml} e vengono
 scaricate automaticamente, senza doverle importare a mano
-su ogni macchina di sviluppo. Le dipendenze hanno scope
-\texttt{provided}: servono soltanto in fase di compilazione,
-perché durante l'esecuzione vengono fornite
-dall'installazione di Hadoop; per questo motivo
-non vengono incluse nel jar, che resta di pochi kilobyte.
+su ogni macchina di sviluppo.
 
 Le tre configurazioni richieste dalla traccia
 sono state ottenute attivando, di volta in volta,
@@ -302,11 +300,9 @@ conversione numerica.
 \subsection{Struttura dei job}
 
 Tutti i job seguono lo schema classico di MapReduce,
-con tre classi: Mapper, Reducer e Driver.
+con tre classi: Driver, Mapper e Reducer.
 Il Mapper emette una coppia chiave-valore per ciascun
-record valido e non viene utilizzato un Combiner,
-come confermano i contatori (\texttt{Combine input records=0}).
-Gli oggetti \texttt{Text} e \texttt{Writable} emessi dai Mapper
+record valido. Gli oggetti \texttt{Text} e \texttt{Writable} emessi dai Mapper
 vengono creati una sola volta e riutilizzati per ogni record,
 evitando di allocare nuovi oggetti a ogni invocazione
 del metodo \texttt{map()}.
@@ -362,7 +358,7 @@ hadoop jar BigData.jar com.BigData.Job3_Driver \
 
 \paragraph{Unione dei risultati.}
 Per ottenere i risultati in un unico file è stato utilizzato
-il comando \texttt{hadoop fs -getmerge}, che concatena
+il comando \href{https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-common/FileSystemShell.html#getmerge}{\texttt{hadoop fs -getmerge}}, che concatena
 tutti i file \texttt{part-r-*} di una cartella di output
 in un solo file locale:
 
@@ -396,9 +392,9 @@ Esonero_Big_Data/
 \section{Job 1 - Individuazione dei video con un numero di dislike maggiore del numero di like}
 \subsection{Obiettivo}
 Il primo job ha l'obiettivo di individuare i titoli dei video per i quali il numero di \textit{dislike} è maggiore del numero di \textit{like}.
-L'analisi viene effettuata mediante il paradigma Hadoop MapReduce, attraverso tre componenti principali: Mapper, Reducer e Driver.
+L'analisi viene effettuata mediante il paradigma Hadoop MapReduce, attraverso tre componenti principali: Driver, Mapper e Reducer.
 Il programma considera i campi \texttt{title}, \texttt{likes} e \texttt{dislikes} presenti nei file CSV dei video in tendenza (\textit{trending videos}) e seleziona i record in cui il numero di dislike supera quello dei like.
-Uno stesso video può comparire tra i video in tendenza in giornate differenti e dare luogo a più record selezionati: il job restituisce ciascun titolo una sola volta, eliminando i duplicati.
+Uno stesso video può comparire tra i video in tendenza in giornate differenti e dare luogo a più record selezionati: il job restituisce comunque ciascun titolo una sola volta. L'eliminazione dei duplicati avviene nella fase di Reduce: dopo le fasi di Shuffle e Sort, i record con lo stesso titolo arrivano al Reducer raggruppati sotto la stessa chiave, e il Reducer scrive quel titolo una sola volta.
 Come richiesto dalla traccia, per il Job 1 vengono riportati risultati parziali: l'elenco completo dei titoli è salvato nel file di output del job, mentre nel report sono riportati il numero di titoli individuati e alcuni esempi.
 
 \subsection{Implementazione}
@@ -435,6 +431,8 @@ e dal Reducer, utilizzando le classi
 diversamente da quanto visto negli esempi a lezione
 con \texttt{wordcount} in cui associavamo ad ogni titolo
 un valore 1 che poi sarebbe servito per la somma.
+In questo modo il file di output contiene solo la lista
+``pulita'' dei titoli, uno per riga, senza alcun valore accanto.
 
 Il Driver riceve come primo argomento la cartella
 del gruppo di dataset e aggiunge come input,
@@ -486,7 +484,11 @@ seguenti operazioni:
     \texttt{dislikes}; in caso contrario il record
     viene scartato. Questo è fondamentale per evitare le righe
     del CSV in cui, per qualche motivo, il contenuto si sviluppa
-    su più righe.  
+    su più righe. La scelta di questo controllo è nata
+    dall'apertura dei CSV su Excel: visualizzando i file
+    si è notato che alcuni record proseguono su più righe
+    e che queste righe aggiuntive contengono solo frammenti
+    di testo, con meno colonne di quelle attese.
     \item Estrae il campo \texttt{title} (indice 2),
     il campo \texttt{likes} (indice 8) e il campo
     \texttt{dislikes} (indice 9).
@@ -892,13 +894,6 @@ di record effettivi dei file CSV a causa delle
 descrizioni distribuite su più righe
 (Sezione~\ref{sec:parser}).
 
-Dal confronto emerge che l'elenco dei titoli
-individuati nel Dataset A è interamente contenuto
-in quello del Dataset B, che a sua volta è contenuto
-in quello del Dataset C.
-Questo risultato è coerente con la definizione dei gruppi,
-ciascuno dei quali comprende il precedente.
-
 L'aggiunta di nuovi Paesi aumenta quindi
 il numero di titoli individuati: si passa
 da 623 titoli nel Dataset A a 2748 nel Dataset B
@@ -1034,8 +1029,7 @@ Esecuzione 3 & 35592 & 65044 & 93560 \\
 Trattandosi di un unico nodo, tutti i map task vengono
 eseguiti sul nodo che contiene i dati (\textit{data-local}).
 YARN può inoltre avviare una copia dei task più lenti
-e conservare il risultato di quella che termina per prima
-(\textit{esecuzione speculativa}): le copie scartate compaiono
+e conservare il risultato di quella che termina per prima: le copie scartate compaiono
 nei log come \texttt{Killed map tasks}, ma non si tratta
 di errori e il risultato del job non cambia.
 
@@ -1163,7 +1157,7 @@ macchina virtuale.
 \section{Job 2 - Individuazione dei cinque canali YouTube con il maggior numero di video in tendenza}
 \subsection{Obiettivo}
 Il secondo job ha l'obiettivo di individuare i cinque canali YouTube che presentano il maggior numero di occorrenze all'interno dei dataset relativi ai video in tendenza (\textit{trending videos}).
-L'analisi viene effettuata mediante il paradigma Hadoop MapReduce, attraverso tre componenti principali: Mapper, Reducer e Driver.
+L'analisi viene effettuata mediante il paradigma Hadoop MapReduce, attraverso tre componenti principali: Driver, Mapper e Reducer.
 Il programma considera il campo \texttt{channel\_title} presente nei file CSV e determina il numero di record associati a ciascun canale. Successivamente, seleziona i cinque canali con il maggior numero di occorrenze.
 Il conteggio si riferisce ai record del dataset: pertanto, uno stesso video presente tra i video in tendenza in giornate differenti viene conteggiato più volte.
 
@@ -1235,7 +1229,7 @@ seguenti operazioni:
     \item Suddivide il record nei campi che lo
     compongono, tenendo conto delle virgole
     eventualmente presenti nei campi racchiusi
-    tra virgolette.
+    tra virgolette sfruttando il \texttt{CSV\_Parser}.
     \item Estrae il campo \texttt{channel\_title},
     situato nella quarta colonna del dataset
     (indice 3).
@@ -1257,22 +1251,14 @@ nella forma:
 Ogni coppia rappresenta una singola occorrenza
 del canale all'interno del dataset.
 
-Il valore 1 viene assegnato a ogni record valido
-indipendentemente dal numero di visualizzazioni
-del video, poiché l'obiettivo del job consiste
-nel conteggiare le occorrenze dei canali e non
-nell'analizzare le visualizzazioni.
-
 \subsubsection{Reducer}
 
 La classe \texttt{Job2\_Reducer} estende la classe
-\texttt{Reducer} del framework Hadoop e ha il compito
-di determinare i cinque canali YouTube con il maggior
-numero di occorrenze nel dataset.
+\texttt{Reducer} del framework Hadoop.
 
 Il Reducer riceve in ingresso coppie chiave-valore
 di tipo \texttt{Text, IntWritable}, raggruppate
-automaticamente dal framework Hadoop durante le
+automaticamente durante le
 fasi di Shuffle e Sort.
 
 La chiave rappresenta il nome di un canale YouTube,
@@ -1501,7 +1487,7 @@ Il processo si articola nelle seguenti fasi:
 
     \item \textbf{Fase di Shuffle e Sort.}
 
-    Il framework Hadoop raggruppa automaticamente
+    Hadoop raggruppa automaticamente
     le coppie prodotte dai Mapper in base
     alla chiave, associando a ciascun canale
     la sequenza dei valori interi emessi.
@@ -1656,11 +1642,8 @@ più tra i primi cinque
 \textit{The Tonight Show Starring Jimmy Fallon}
 e \textit{Jimmy Kimmel Live}.
 
-Questi risultati mostrano come
-l'ampliamento dei Paesi considerati
-possa modificare la classifica dei canali
-maggiormente presenti tra i video
-in tendenza.
+Questi risultati suggeriscono che il Job abbia funzionato
+correttamente.
 
 \subsection{Analisi delle prestazioni}
 
@@ -1769,11 +1752,6 @@ Esecuzione 3 & 49305 & 54103 & 97490 \\
 \label{tab:job2yarn}
 \end{table}
 
-Come per il Job 1, tutti i map task sono
-\textit{data-local} ed eventuali task interrotti
-(\texttt{Killed map tasks}) sono dovuti all'esecuzione
-speculativa.
-
 \subsubsection{Confronto delle configurazioni}
 
 Nella Tabella~\ref{tab:job2confronto} sono riportati
@@ -1816,13 +1794,6 @@ A differenza del Job 1, il Mapper del Job 2 emette
 una coppia per quasi ogni record: per il Dataset C
 sono 379119 coppie \texttt{(NomeCanale, 1)},
 tutte trasferite nello shuffle.
-Un Combiner che sommi le occorrenze di ciascun canale
-all'interno dello stesso map task ridurrebbe
-sensibilmente i dati trasferiti nello shuffle.
-Il Reducer non può però essere riutilizzato come Combiner,
-perché il suo metodo \texttt{cleanup()} seleziona
-i cinque canali migliori: servirebbe una classe dedicata
-che si limiti alla somma.
 
 I file di output prodotti nelle tre configurazioni
 sono risultati identici.
@@ -2005,30 +1976,17 @@ Il Reducer calcola, per ciascuna
 categoria, la somma delle visualizzazioni e il numero
 di record, ed effettua la divisione soltanto alla fine.
 
-I valori in gioco sono elevati: il singolo record più visto
-supera i 424 milioni di visualizzazioni e la somma
-complessiva per il Dataset C è di circa $5 \cdot 10^{11}$,
-ben oltre il limite di un \texttt{int} (circa $2{,}1 \cdot 10^{9}$).
+I numeri con cui lavora questo job sono elevati: il singolo record più visto
+supera i 424 milioni di visualizzazioni
 Per questo le visualizzazioni e la loro somma sono gestite
-come \texttt{long}. La media è calcolata come \texttt{double},
-che rappresenta esattamente gli interi fino a circa
-$9 \cdot 10^{15}$, e viene troncata a due cifre decimali
-per rendere l'output leggibile.
+come \texttt{long} piuttosto che un \texttt{int}. La media è calcolata come \texttt{double},
+e viene troncata a due cifre decimali con un \texttt{truncate} per rendere l'output leggibile.
 
 \subsubsection{Aggregazione locale}
 
 Il Mapper emette una coppia per ciascun record valido:
 per il Dataset C sono 375941 coppie, tutte trasferite
 nello shuffle, pur essendoci soltanto 18 chiavi distinte.
-Aggregando la somma e il conteggio di ogni categoria
-all'interno di ciascun map task, ogni task emetterebbe
-al massimo 18 coppie.
-Il Reducer non può essere riutilizzato come Combiner,
-perché restituisce una media e scrive il vincitore nel metodo
-\texttt{cleanup()}: servirebbero una classe dedicata e un tipo
-\texttt{Writable} per la coppia (somma, conteggio).
-Per coerenza con gli altri job è stato mantenuto lo schema
-classico (Sezione~\ref{sec:generale}).
 
 \subsection{Implementazione}
 
@@ -2538,10 +2496,8 @@ Esecuzione 3 & 44513 & 49939 & 74831 \\
 \label{tab:job3yarn}
 \end{table}
 
-Come per il Job 1, tutti i map task sono
-\textit{data-local} ed eventuali task interrotti
-(\texttt{Killed map tasks}) sono dovuti all'esecuzione
-speculativa.
+Come per il Job 1, ci sono alcuni task interrotti
+(\texttt{Killed map tasks}) che però non sono considerabili errori
 
 \subsubsection{Confronto delle configurazioni}
 
@@ -2722,15 +2678,6 @@ In tutti i casi il costo di avvio dell'ApplicationMaster
 e dei container rende YARN la configurazione più lenta
 su una singola macchina; i suoi vantaggi emergerebbero
 soltanto distribuendo il lavoro su più nodi.
-
-\paragraph{Contatori da interpretare con cautela.}
-In modalità Pseudo-distributed senza YARN il contatore
-\texttt{HDFS: Number of bytes read} riporta valori superiori
-alla dimensione dei file letti (circa 547 MB per i 179 MB
-di CSV del Dataset A). Il framework locale esegue infatti
-tutti i task nella stessa JVM e le statistiche del filesystem
-si accumulano da un task all'altro: il contatore non è quindi
-stato utilizzato come misura dei dati letti.
 
 \appendix
 

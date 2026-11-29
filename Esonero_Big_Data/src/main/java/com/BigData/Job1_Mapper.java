@@ -9,6 +9,7 @@ import java.io.IOException;
 
 public class Job1_Mapper extends Mapper<LongWritable, Text, Text, NullWritable> {
 
+    //Variabili che identificano le colonne di interesse per il Job
     private static final int TITLE_COLUMN = 2;
     private static final int LIKES_COLUMN = 8;
     private static final int DISLIKES_COLUMN = 9;
@@ -22,14 +23,14 @@ public class Job1_Mapper extends Mapper<LongWritable, Text, Text, NullWritable> 
 
         String line = value.toString();
 
-        // Intestazione del CSV.
+        // Salto l'intestazione del CSV.
         if (line.startsWith("video_id,")) {
             return;
         }
 
         String[] fields = CSV_Parser.parseCsvLine(line);
 
-        // Righe incomplete, come i frammenti delle descrizioni su più righe.
+        // Per scartare righe incomplete, come i frammenti delle descrizioni su più righe.
         if (fields.length <= DISLIKES_COLUMN) {
             return;
         }

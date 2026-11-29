@@ -17,10 +17,10 @@ import java.util.Map;
 
 public class Job3_Mapper extends Mapper<LongWritable, Text, Text, LongWritable> {
 
+    //Variabili che identificano le colonne di interesse per il Job
     private static final int CATEGORY_COLUMN = 4;
     private static final int VIEWS_COLUMN = 7;
 
-    // Riutilizzati per ogni record, invece di creare nuovi oggetti ogni volta.
     private final Text categoryName = new Text();
     private final LongWritable viewCount = new LongWritable();
 
@@ -64,7 +64,7 @@ public class Job3_Mapper extends Mapper<LongWritable, Text, Text, LongWritable> 
         }
     }
 
-    // Estrae il valore da una riga JSON:  "title": "Music",  ->  Music
+    // Estrae il valore da una riga JSON
     private static String extractValue(String line) {
         String value = line.substring(line.indexOf(':') + 1).trim();
 
@@ -81,14 +81,14 @@ public class Job3_Mapper extends Mapper<LongWritable, Text, Text, LongWritable> 
 
         String line = value.toString();
 
-        // Intestazione del CSV.
+        // Salto l'intestazione del CSV.
         if (line.startsWith("video_id,")) {
             return;
         }
 
         String[] fields = CSV_Parser.parseCsvLine(line);
 
-        // Righe che non arrivano alla colonna delle visualizzazioni.
+        // Scarto le righe che non arrivano alla colonna delle visualizzazioni.
         if (fields.length <= VIEWS_COLUMN) {
             return;
         }
@@ -103,7 +103,7 @@ public class Job3_Mapper extends Mapper<LongWritable, Text, Text, LongWritable> 
 
             String name = categoryNames.get(Integer.toString(categoryId));
 
-            // Id non presente in nessun JSON.
+            // Gestione del caso in cui l'Id non è presente in nessun JSON.
             if (name == null) {
                 return;
             }
