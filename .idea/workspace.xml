@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="1b21da91-68df-44e4-bb80-cc55057588e8" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/BigData.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CSV_tempi/tempi-local.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CSV_tempi/tempi-pseudo.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CSV_tempi/tempi-yarn.csv" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.idea/codeStyles/codeStyleConfig.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/CSV_Parser.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job1_Driver.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job1_Mapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job1_Reducer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job2_Driver.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job2_Mapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job2_Reducer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job3_Driver.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job3_Mapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data/src/main/java/com/BigData/Job3_Reducer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.aux" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.fdb_latexmk" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.fls" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.out" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.synctex.gz" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Esonero_Big_Data_Gruppo_3/Esonero_Big_Data_Gruppo_3.toc" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/esegui_job.sh" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "alexyo02"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/alexyo02/ciao-hadoop.git",
+    "accountId": "94bf7114-528a-4c55-8fec-6af981f14c92"
+  }
+}]]></component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 5
+}]]></component>
+  <component name="ProjectId" id="3Ns0hM2tASqe91iloDqgigqqhVS" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "nodejs_package_manager_path": "npm"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-c43a25bc677f-intellij.indexing.shared.core-IU-263.9005.84" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="1b21da91-68df-44e4-bb80-cc55057588e8" name="Changes" comment="" />
+      <created>1798020588876</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1798020588876</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

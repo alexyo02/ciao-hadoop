@@ -1,0 +1,713 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{geometry}
+\geometry{top=3.5cm, bottom=3.5cm, left=2.5cm, right=2.5cm}
+
+\usepackage[T1]{fontenc}
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    
+    % Intestazione
+    {\scshape\LARGE Politecnico di Bari \par}
+    \vspace{0.5cm}
+    {\scshape\Large Ingegneria dei Sistemi Medicali \par}
+    \vspace{1.5cm}
+    {\Large Big Data Analytics \par}
+    \vspace{2.5cm}
+    
+    % Titolo Progetto
+    \rule{\linewidth}{0.5mm} \\[0.5cm]
+    {\huge \bfseries Esonero Big Data \\[0.5cm] 
+    \Large Analisi del Dataset YouTube con Hadoop MapReduce e Apache Spark \par}
+    \rule{\linewidth}{0.5mm} \\[1.5cm]
+    
+    % Sottotitolo
+    {\Large \textit{Report comparativo delle implementazioni e delle prestazioni} \par}
+    
+    \vfill
+    
+    % Sezione inferiore: Docenti a sx, Studenti a dx
+\noindent
+\begin{minipage}[t]{0.40\textwidth}
+    \vspace{0pt}
+    \begin{flushleft}
+        \large
+        \emph{Docenti:}\\
+        Prof. Simona \textsc{Colucci}\\
+        Ing. Verdiana \textsc{Schena}
+    \end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.55\textwidth}
+    \vspace{0pt}
+    \begin{flushright}
+        \large
+        \emph{Studenti:}\\
+        Alessio \textsc{Troisi} - Matr. 601812\\
+        Alice Maria \textsc{Patimo} - Matr. 603106\\
+        Giovanni \textsc{Turi} - Matr. 602273\\
+        
+    \end{flushright}
+\end{minipage}
+    
+    \vspace{2.5cm}
+    
+    %Anno Accademico
+    {\large Gennaio 2027 \par}
+\end{titlepage}
+
+% Numerazione del documento originale. Compilare due volte con pdfLaTeX.
+\setcounter{page}{35}
+\setcounter{section}{3}
+\setcounter{table}{11}
+\setcounter{figure}{3}
+
+\section{Implementazione dei Job con Apache Spark}
+
+\subsection{Introduzione}
+
+La seconda parte del progetto prevede
+l'implementazione delle tre elaborazioni
+precedentemente sviluppate con Hadoop MapReduce
+utilizzando il framework Apache Spark.
+
+L'obiettivo è verificare la correttezza
+delle elaborazioni e confrontare
+le prestazioni dei due framework
+in differenti configurazioni sperimentali.
+
+Apache Spark è un framework per
+l'elaborazione distribuita dei dati,
+che mette a disposizione API di alto livello
+per eseguire trasformazioni e aggregazioni
+su grandi quantità di informazioni.
+
+A differenza dell'approccio MapReduce
+tradizionale, nel quale vengono definite
+esplicitamente le operazioni di Map e Reduce,
+Spark consente di descrivere le elaborazioni
+attraverso una sequenza di trasformazioni
+e azioni sui dati.
+
+\subsection{Architettura delle implementazioni}
+
+I tre Job sono stati sviluppati
+in Java utilizzando Spark SQL
+e l'API DataFrame.
+
+Le implementazioni fanno riferimento
+alle classi \texttt{Dataset<Row>}
+e \texttt{SparkSession}.
+
+La \texttt{SparkSession} rappresenta
+il punto di accesso alle funzionalità
+di Spark e viene inizializzata
+all'avvio di ciascun programma.
+
+I dataset vengono acquisiti mediante
+i metodi di lettura forniti da Spark SQL.
+
+Per i file CSV sono state utilizzate
+le opzioni \texttt{header},
+\texttt{multiLine} ed \texttt{escape},
+per gestire rispettivamente
+le intestazioni, i campi distribuiti
+su più righe e le virgolette escape.
+
+Le elaborazioni vengono quindi realizzate
+mediante operazioni di filtraggio,
+selezione, raggruppamento,
+aggregazione e ordinamento.
+
+I risultati vengono salvati
+in formato testuale all'interno
+della directory di output specificata.
+
+\subsection{Configurazioni sperimentali}
+
+Le implementazioni Spark sono state
+eseguite nelle seguenti configurazioni:
+
+\begin{itemize}
+    \item \textbf{Local}: esecuzione
+    sulla macchina locale.
+
+    \item \textbf{Standalone}: utilizzo
+    del cluster manager nativo di Spark.
+
+    \item \textbf{YARN}: utilizzo
+    del gestore delle risorse Hadoop YARN.
+\end{itemize}
+
+Le prove sono state condotte
+nell'ambiente sperimentale basato
+su una singola macchina virtuale.
+
+Per ciascuno dei tre Job
+sono state effettuate tre esecuzioni
+su ognuno dei dataset A, B e C,
+in tutte e tre le configurazioni.
+
+Sono state quindi raccolte
+27 misurazioni per Job,
+per un totale di 81 misurazioni Spark.
+
+Il gruppo A comprende Stati Uniti, Regno Unito e Germania.
+Il gruppo B aggiunge Canada, Francia e Russia. Il gruppo C
+include anche Messico, Corea del Sud, Giappone e India.
+
+Le 27 misure del Job~3 sono state raccolte prima della
+correzione della join, quando si utilizzava il solo
+identificativo. La nuova versione è stata verificata in
+modalità Local sui tre gruppi. Le verifiche di correttezza
+sono escluse dalle misurazioni delle prestazioni.
+
+\subsection{Misurazione dei tempi}
+
+In tutti e tre i programmi
+il tempo di esecuzione viene misurato
+mediante\newline\texttt{System.currentTimeMillis()}.
+
+La misurazione inizia prima
+dell'inizializzazione della
+\texttt{SparkSession} e termina
+dopo il salvataggio dell'output.
+
+Di conseguenza, i tempi registrati
+comprendono anche l'avvio
+della sessione Spark e
+le operazioni necessarie
+alla scrittura dei risultati.
+
+La chiamata finale a \texttt{spark.stop()}
+non rientra nell'intervallo misurato.
+
+Questa scelta permette di valutare
+il tempo complessivo richiesto
+per produrre l'output, secondo
+il metodo implementato nei programmi.
+
+Le prestazioni saranno analizzate
+utilizzando le singole misurazioni
+e i rispettivi tempi medi.
+
+\subsection{Job 1: video con più dislike che like}
+
+Il Job~1 individua i titoli dei video per i quali il numero
+di dislike è strettamente superiore al numero di like.
+L'implementazione Spark è contenuta nella classe
+\texttt{Job1Spark}, che riceve come argomenti il percorso
+dei dati di input e quello della directory di output.
+
+Dopo la lettura dei file CSV, le colonne \texttt{dislikes}
+e \texttt{likes} vengono convertite al tipo intero
+\texttt{long}, in modo da confrontarne i valori numerici.
+La trasformazione \texttt{filter} conserva le righe che
+soddisfano la condizione $\mathrm{dislikes} > \mathrm{likes}$.
+
+Sul risultato del filtro, l'operazione \texttt{select}
+mantiene la sola colonna \texttt{title}. Successivamente,
+\texttt{distinct} elimina le occorrenze ripetute dello stesso
+titolo. I risultati vengono salvati in formato testuale,
+con un titolo per riga. La modalità \texttt{errorifexists}
+fa terminare la scrittura con un errore se la directory
+di output esiste già.
+
+
+\subsection{Job 2: cinque canali con più video in tendenza}
+
+Il Job~2 determina i cinque canali con il maggior numero
+di occorrenze nel dataset dei video in tendenza.
+L'implementazione Spark è contenuta nella classe
+\texttt{Job2Spark}.
+
+Dopo la lettura del CSV, l'operazione \texttt{groupBy}
+raggruppa le righe in base alla colonna
+\texttt{channel\_title}. L'operazione \texttt{count}
+calcola il numero di righe di ciascun gruppo. Se uno
+stesso video compare in più righe, ogni occorrenza
+contribuisce al conteggio del canale.
+
+Come nella prima consegna, l'unità di conteggio è la presenza
+in una classifica giornaliera nazionale. Per esempio, nel
+gruppo C il canale \textit{The Late Show with Stephen Colbert}
+registra 984 presenze, corrispondenti a 231 valori distinti di
+\texttt{video\_id}. Il conteggio delle presenze misura la frequenza
+con cui il canale appare nelle classifiche.
+
+L'operazione \texttt{orderBy} ordina i canali per conteggio
+decrescente e, in caso di parità, per nome in ordine
+crescente. L'operazione \texttt{limit(5)} conserva al
+massimo i primi cinque canali della graduatoria.
+
+Per ogni canale selezionato, \texttt{concat\_ws} unisce
+il nome e il conteggio in una stringa, separandoli con
+una tabulazione. Prima della scrittura, \texttt{coalesce(1)}
+riunisce i risultati in una sola partizione, così da
+produrre un unico file testuale di dati nella directory
+di output.
+
+\subsection{Job 3: categoria con la media più alta di visualizzazioni}
+
+Il Job~3 individua la categoria con la media più alta di
+visualizzazioni. L'implementazione Spark è contenuta
+nella classe \texttt{Job3Spark}, che riceve come argomenti
+la directory di input e il percorso di output.
+
+Il programma controlla che per ciascun Paese siano presenti
+sia il CSV dei video sia il JSON delle categorie.
+La funzione \texttt{input\_file\_name} restituisce il percorso
+del file letto. Da questo percorso \texttt{regexp\_extract}
+ricava la sigla del Paese. Ad esempio, \texttt{DEvideos.csv}
+e \texttt{DE\_category\_id.json} condividono la sigla DE.
+
+Nei JSON, \texttt{explode} trasforma gli elementi di
+\texttt{items} in righe separate. Si eliminano le ripetizioni
+della stessa terna di Paese, identificativo e nome della categoria.
+
+Nei CSV, le colonne \texttt{category\_id} e \texttt{views}
+vengono convertite rispettivamente nei tipi \texttt{int}
+e \texttt{long}. Il filtro conserva le righe in cui
+entrambi i valori sono maggiori o uguali a zero.
+Una join interna usa congiuntamente \texttt{region} e
+\texttt{category\_id}. Ogni riga viene associata soltanto
+alle categorie del proprio Paese. Le righe prive di corrispondenza
+sono escluse dal calcolo.
+
+Nei JSON analizzati, gli identificativi presenti in più Paesi
+hanno lo stesso nome. L'identificativo 29 compare però solo
+nel JSON degli Stati Uniti, pur essendo presente anche nei CSV
+degli altri Paesi. Con la chiave regionale rimangono senza
+corrispondenza 346 righe nel gruppo A, 2.075 nel gruppo B e
+2.738 nel gruppo C. I gruppi sono cumulativi.
+
+I dati vengono raggruppati per nome della categoria
+e la funzione \texttt{avg} calcola la media delle
+visualizzazioni in ciascun gruppo. Le categorie
+sono ordinate per media decrescente e, in caso di
+parità, per nome in ordine crescente.
+L'operazione \texttt{limit(1)} seleziona la prima
+categoria della graduatoria.
+
+Il risultato viene scritto in formato testuale,
+con il nome della categoria e la relativa media
+separati da una tabulazione. L'operazione
+\texttt{coalesce(1)} riunisce l'output in una sola
+partizione prima della scrittura.
+
+\subsection{Pipeline e pseudocodice dei job Spark}
+
+\subsubsection{Job 1: selezione dei titoli}
+
+\noindent\textbf{Pipeline.}
+Lettura CSV $\rightarrow$ filtro sui conteggi
+$\rightarrow$ selezione dei titoli $\rightarrow$ rimozione
+dei duplicati $\rightarrow$ scrittura.
+
+\begin{verbatim}
+video <- leggi i file CSV
+righe <- conserva le righe con long(dislikes) > long(likes)
+titoli <- seleziona la colonna title
+scrivi i titoli distinti come testo
+\end{verbatim}
+
+\subsubsection{Job 2: classifica dei canali}
+
+\noindent\textbf{Pipeline.}
+Lettura CSV $\rightarrow$ raggruppamento per canale
+$\rightarrow$ conteggio $\rightarrow$ ordinamento
+$\rightarrow$ selezione dei primi cinque $\rightarrow$ scrittura.
+
+\begin{verbatim}
+video <- leggi i file CSV
+conteggi <- raggruppa per channel_title e conta le righe
+classifica <- ordina per conteggio decrescente
+              e, a parita', per nome del canale crescente
+primi_cinque <- prendi al massimo le prime cinque righe
+scrivi nome e conteggio separati da una tabulazione
+\end{verbatim}
+
+\subsubsection{Job 3: categoria con la media più alta}
+
+\noindent\textbf{Pipeline.}
+Verifica dei file per Paese $\rightarrow$ lettura CSV e JSON
+$\rightarrow$ estrazione della sigla regionale e delle categorie
+$\rightarrow$ filtro $\rightarrow$ join per Paese e identificativo
+$\rightarrow$ media per categoria $\rightarrow$ selezione
+del massimo $\rightarrow$ scrittura.
+
+\begin{verbatim}
+verifica una coppia CSV e JSON per ogni Paese
+leggi i file e ricava region dai nomi
+categorie <- espandi items ed estrai region, ID e nome
+elimina le terne duplicate (region, ID, nome)
+converti gli ID in int e views in long
+conserva i video con category_id >= 0 e views >= 0
+unisci video e categorie su (region, category_id)
+medie <- raggruppa per nome e calcola la media di views
+ordina per media decrescente e, a parita', per nome crescente
+scrivi la prima categoria e la sua media, separate da un tab
+\end{verbatim}
+
+\subsection{Analisi delle prestazioni di Apache Spark}
+\subsubsection{Tempi di esecuzione del Job 1}
+
+La Tabella~\ref{tab:spark-job1-tempi} riporta, per ciascuna
+combinazione di dataset e modalità di esecuzione, i tempi
+delle tre prove e la relativa media aritmetica.
+Tutti i valori sono espressi in millisecondi.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tempi di esecuzione del Job 1 con Apache Spark in millisecondi.}
+    \label{tab:spark-job1-tempi}
+    \begin{tabular}{llrrrr}
+        \hline
+        Modalità & Dataset & Prova 1 & Prova 2 & Prova 3 & Media \\
+        \hline
+        Local      & A &  6602 & 14273 & 12329 & 11068,00 \\
+        Local      & B &  9622 &  9525 & 10582 &  9909,67 \\
+        Local      & C & 12358 & 10924 & 10289 & 11190,33 \\
+        \hline
+        Standalone & A & 20717 &  8286 & 21330 & 16777,67 \\
+        Standalone & B &  9390 &  9175 & 16486 & 11683,67 \\
+        Standalone & C &  9544 &  9474 & 28982 & 16000,00 \\
+        \hline
+        YARN       & A & 17786 & 17949 & 31019 & 22251,33 \\
+        YARN       & B & 18378 & 19730 & 18907 & 19005,00 \\
+        YARN       & C & 19809 & 20204 & 20817 & 20276,67 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Nell'ambiente sperimentale su una singola macchina virtuale,
+la modalità Local registra il tempo medio più basso per tutti
+e tre i dataset. Standalone si colloca in posizione intermedia,
+mentre YARN presenta i tempi medi più elevati.
+
+Le singole prove mostrano una variabilità rilevante in alcune
+configurazioni. Ad esempio, per il dataset C in modalità
+Standalone, due esecuzioni richiedono circa 9,5 secondi, mentre
+la terza richiede circa 29 secondi. Anche per il dataset A
+in modalità YARN la terza prova è sensibilmente più lunga
+delle prime due. Le medie vanno quindi interpretate insieme
+ai tempi delle singole prove, tenendo conto delle tre
+ripetizioni disponibili per ciascuna combinazione.
+
+\subsubsection{Tempi di esecuzione del Job 2}
+
+La Tabella~\ref{tab:spark-job2-tempi} riporta i tempi
+delle tre prove e la relativa media aritmetica per
+ciascuna combinazione di dataset e modalità di esecuzione.
+Tutti i valori sono espressi in millisecondi.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tempi di esecuzione del Job 2 con Apache Spark in millisecondi.}
+    \label{tab:spark-job2-tempi}
+    \begin{tabular}{llrrrr}
+        \hline
+        Modalità & Dataset & Prova 1 & Prova 2 & Prova 3 & Media \\
+        \hline
+        Local      & A &  7422 &  7026 &  6933 &  7127,00 \\
+        Local      & B &  7548 &  7501 &  7210 &  7419,67 \\
+        Local      & C &  7938 &  8515 &  8411 &  8288,00 \\
+        \hline
+        Standalone & A & 20114 &  8449 &  8917 & 12493,33 \\
+        Standalone & B &  8977 & 16571 & 11421 & 12323,00 \\
+        Standalone & C &  9849 &  9789 & 11701 & 10446,33 \\
+        \hline
+        YARN       & A & 22966 & 17181 & 17749 & 19298,67 \\
+        YARN       & B & 18824 & 19102 & 19584 & 19170,00 \\
+        YARN       & C & 21037 & 30131 & 20587 & 23918,33 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Come per il Job~1, nelle prove sulla singola macchina virtuale
+la modalità Local registra il tempo medio più basso per tutti
+e tre i dataset. I tempi medi di Standalone sono intermedi,
+mentre quelli di YARN sono i più elevati.
+
+In modalità Standalone, la prima prova sul dataset A
+richiede 20,11 secondi e le altre due richiedono meno di
+9 secondi ciascuna. In modalità YARN, la seconda prova sul
+dataset C richiede 30,13 secondi, a fronte di circa 21 secondi
+per le altre due. In entrambi i casi la prova più lenta
+incide sulla media calcolata sulle tre ripetizioni.
+
+\subsubsection{Tempi di esecuzione del Job 3}
+
+La Tabella~\ref{tab:spark-job3-tempi} riporta i tempi delle
+tre prove e la relativa media aritmetica per ciascuna
+combinazione di dataset e modalità di esecuzione.
+Tutti i valori sono espressi in millisecondi.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Job 3 Spark, versione iniziale. Tempi di esecuzione (ms).}
+    \label{tab:spark-job3-tempi}
+    \begin{tabular}{llrrrr}
+        \hline
+        Modalità & Dataset & Prova 1 & Prova 2 & Prova 3 & Media \\
+        \hline
+        Local      & A &  8229 &  8687 &  8349 &  8421,67 \\
+        Local      & B &  9306 &  9550 &  9279 &  9378,33 \\
+        Local      & C & 10678 & 10091 &  9854 & 10207,67 \\
+        \hline
+        Standalone & A & 10489 & 10289 & 10627 & 10468,33 \\
+        Standalone & B & 23076 & 35084 & 11689 & 23283,00 \\
+        Standalone & C & 11961 & 14307 & 14755 & 13674,33 \\
+        \hline
+        YARN       & A & 40945 & 62943 & 47212 & 50366,67 \\
+        YARN       & B & 56108 & 79637 & 72482 & 69409,00 \\
+        YARN       & C & 33724 & 22162 & 22034 & 25973,33 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Nelle prove condotte sulla singola macchina virtuale,
+la modalità Local registra i tempi medi più bassi
+per tutti e tre i dataset. La differenza tra le
+configurazioni è più marcata per il dataset B, per
+il quale si passa da 9,38 secondi in Local a 23,28
+secondi in Standalone e 69,41 secondi in YARN.
+
+Per il dataset B si osserva anche una notevole
+variabilità tra le ripetizioni. In Standalone i tempi
+variano da 11,69 a 35,08 secondi, mentre in YARN
+variano da 56,11 a 79,64 secondi. Il dataset con
+il tempo medio più alto è C in Local e B sia in
+Standalone sia in YARN.
+
+\subsubsection{Rappresentazione grafica delle prestazioni Spark}
+
+Le figure mostrano i tempi medi delle tre prove per
+ciascun dataset e modalità di esecuzione. La scala verticale
+è comune ai tre grafici, così da rendere confrontabili
+anche i tempi di job diversi.
+
+\pgfplotsset{
+    sparktempi/.style={
+        ybar,
+        width=0.85\linewidth,
+        height=5.5cm,
+        bar width=9pt,
+        symbolic x coords={A,B,C},
+        xtick=data,
+        enlarge x limits=0.23,
+        xlabel={Dataset},
+        ylabel={Tempo medio (s)},
+        ymin=0, ymax=75,
+        ymajorgrids=true,
+        legend style={at={(0.5,1.04)},anchor=south,legend columns=3}
+    }
+}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[sparktempi]
+            \addplot coordinates {(A,11.06800) (B,9.90967) (C,11.19033)};
+            \addplot coordinates {(A,16.77767) (B,11.68367) (C,16.00000)};
+            \addplot coordinates {(A,22.25133) (B,19.00500) (C,20.27667)};
+            \legend{Local,Standalone,YARN}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Tempi medi di esecuzione del Job 1 Spark.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[sparktempi]
+            \addplot coordinates {(A,7.12700) (B,7.41967) (C,8.28800)};
+            \addplot coordinates {(A,12.49333) (B,12.32300) (C,10.44633)};
+            \addplot coordinates {(A,19.29867) (B,19.17000) (C,23.91833)};
+            \legend{Local,Standalone,YARN}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Tempi medi di esecuzione del Job 2 Spark.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[sparktempi]
+            \addplot coordinates {(A,8.42167) (B,9.37833) (C,10.20767)};
+            \addplot coordinates {(A,10.46833) (B,23.28300) (C,13.67433)};
+            \addplot coordinates {(A,50.36667) (B,69.40900) (C,25.97333)};
+            \legend{Local,Standalone,YARN}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Tempi medi del Job 3 Spark nella versione iniziale.}
+\end{figure}
+
+\subsection{Confronto delle prestazioni tra Hadoop e Spark}
+
+La Tabella~\ref{tab:hadoop-spark-confronto} confronta i tempi
+osservati con Hadoop MapReduce e Apache Spark nelle
+configurazioni Local e YARN. Tutti i valori sono espressi
+in millisecondi. Per il Job~1 Hadoop è riportata la singola
+misurazione disponibile per ciascuna combinazione.
+Gli altri valori sono medie aritmetiche di tre prove.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Confronto dei tempi Local e YARN (ms). Per il Job 3 Spark si usa la versione iniziale.}
+    \label{tab:hadoop-spark-confronto}
+    \begin{tabular}{ccrrrr}
+        \hline
+        & & \multicolumn{2}{c}{Local} & \multicolumn{2}{c}{YARN} \\
+        Job & Dataset & Hadoop & Spark & Hadoop & Spark \\
+        \hline
+        1 & A & 3818    & 11068,00 & 67543    & 22251,33 \\
+        1 & B & 4627    &  9909,67 & 21952    & 19005,00 \\
+        1 & C & 5781    & 11190,33 & 43120    & 20276,67 \\
+        \hline
+        2 & A & 3725,33 &  7127,00 & 27890,33 & 19298,67 \\
+        2 & B & 6933,67 &  7419,67 & 58317,67 & 19170,00 \\
+        2 & C & 6498,67 &  8288,00 & 57830,67 & 23918,33 \\
+        \hline
+        3 & A & 4700,67 &  8421,67 & 19616,67 & 50366,67 \\
+        3 & B & 5154,67 &  9378,33 & 37852,00 & 69409,00 \\
+        3 & C & 6683,33 & 10207,67 & 25371,33 & 25973,33 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+In modalità Local, i tempi osservati con Hadoop sono
+inferiori per tutti e tre i job e per tutti i dataset.
+In modalità YARN, Spark registra tempi inferiori per i
+Job~1 e~2, mentre Hadoop registra tempi medi inferiori
+per il Job~3. Per quest'ultimo, la differenza è più
+marcata sui dataset A e B. Sul dataset C i tempi medi
+sono vicini, pari a 25,37 secondi per Hadoop e
+25,97 secondi per Spark.
+
+I risultati si riferiscono alle implementazioni del
+progetto, eseguite su una singola macchina virtuale.
+In Spark la misura comprende l'inizializzazione della
+sessione e la scrittura dell'output. Per il Job~3 Hadoop,
+l'intervallo documentato comprende la preparazione e
+l'esecuzione del job fino al suo completamento, con i
+servizi Hadoop già avviati. Il confronto descrive quindi
+i tempi complessivi osservati con i rispettivi metodi
+di misura. Per il Job~1 Hadoop, la singola prova per
+combinazione limita inoltre la valutazione della
+variabilità dei tempi.
+
+\subsection{Verifica dei risultati tra Hadoop e Spark}
+\subsubsection{Job 1: confronto dei titoli}
+
+Per ciascun dataset è stato confrontato l'insieme dei titoli
+restituiti da un'esecuzione Hadoop e da un'esecuzione Spark,
+entrambe in modalità Local. Il confronto è stato effettuato
+ordinando le righe ed eliminando eventuali ripetizioni,
+così da verificare la corrispondenza dei titoli
+indipendentemente dall'ordine di scrittura.
+
+I due output contengono 623 titoli distinti per il dataset~A,
+2748 per il dataset~B e 4145 per il dataset~C.
+Per tutti e tre i dataset, ogni titolo presente nell'output
+Hadoop compare anche nell'output Spark e viceversa.
+
+Come esempio di output parziale, si riportano i primi
+cinque titoli distinti del dataset~A ottenuti con Spark
+in modalità Local, dopo l'ordinamento delle righe.
+
+\begin{itemize}
+    \item \#DYMY \#GALA \#URODZINY
+    \item \#MeToo Backlash \textbar{} January 17, 2018 Act 1
+          \textbar{} Full Frontal on TBS
+    \item \#NA \.{Z}YWO \#DYMY ! NOCNE SPANIE !!!!
+    \item \#NA \.{Z}YWO SZOK BOMBA ! POLICJA
+          \#WIELKANOC \#\'{S}WI\k{E}TA
+    \item \#ProudToCreate: Pride 2018
+\end{itemize}
+\subsubsection{Job 2: confronto delle classifiche dei canali}
+
+I risultati Spark in modalità Local coincidono con quelli
+della relazione Hadoop del 30 novembre 2026 per posizione,
+nome del canale e numero di presenze. Di seguito si riportano
+le cinque posizioni per ciascun gruppo.
+
+\begin{center}
+\small
+\begin{tabular}{|c|c|l|r|}
+\hline
+Gruppo & Posizione & Canale & Presenze \\
+\hline
+A & 1 & The Late Show with Stephen Colbert & 502 \\
+A & 2 & The Tonight Show Starring Jimmy Fallon & 484 \\
+A & 3 & Late Night with Seth Meyers & 475 \\
+A & 4 & TheEllenShow & 473 \\
+A & 5 & Jimmy Kimmel Live & 465 \\
+\hline
+B & 1 & The Late Show with Stephen Colbert & 779 \\
+B & 2 & Late Night with Seth Meyers & 692 \\
+B & 3 & TheEllenShow & 660 \\
+B & 4 & The Tonight Show Starring Jimmy Fallon & 653 \\
+B & 5 & Jimmy Kimmel Live & 636 \\
+\hline
+C & 1 & The Late Show with Stephen Colbert & 984 \\
+C & 2 & WWE & 804 \\
+C & 3 & Late Night with Seth Meyers & 773 \\
+C & 4 & VikatanTV & 763 \\
+C & 5 & TheEllenShow & 743 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Job 3: confronto della categoria con la media più alta}
+
+Per ciascun dataset, il risultato ottenuto con Spark in
+modalità Local è stato confrontato con quello riportato
+per Hadoop. Entrambe le implementazioni individuano
+\textit{Music} come la categoria con la media più alta
+di visualizzazioni nei dataset A, B e C.
+
+Arrotondando i valori Spark a due decimali, le medie
+coincidono con quelle riportate per Hadoop: 9.601.629,68
+per il dataset~A, 7.360.559,37 per il dataset~B e
+6.020.771,72 per il dataset~C.
+
+Le prove locali con la chiave regionale confermano questi
+tre risultati. L'esclusione delle righe prive di corrispondenza
+riguarda l'ID 29 e lascia inalterate le osservazioni di
+\textit{Music}. La verifica riguarda la categoria vincente e
+la sua media.
+
+
+\section{Conclusioni}
+
+Il progetto ha confrontato le implementazioni di tre
+elaborazioni sui dati dei video YouTube in tendenza
+realizzate con Hadoop MapReduce e Apache Spark.
+Sui dataset A, B e C, il confronto degli output in
+modalità Local ha confermato la corrispondenza dei
+titoli del Job~1, delle classifiche e dei conteggi del
+Job~2 e della categoria individuata dal Job~3, con
+medie coincidenti a due decimali.
+
+Il confronto dei tempi considera la versione iniziale del Job~3 Spark.
+Nell'ambiente sperimentale, costituito da una singola
+macchina virtuale, Hadoop ha registrato tempi inferiori
+in modalità Local per tutti e tre i job. Con YARN,
+Spark ha registrato tempi inferiori per i Job~1 e~2,
+mentre Hadoop ha registrato tempi medi inferiori
+per il Job~3.
+
+Queste osservazioni riguardano le implementazioni e
+le configurazioni provate. Nell'interpretare le
+differenze occorre considerare gli intervalli misurati
+dai programmi e la disponibilità di una sola prova
+Hadoop per combinazione nel Job~1.
+\end{document}

@@ -1,0 +1,4 @@
+Dataset;Prove;Prova 1 (ms);Prova 2 (ms);Prova 3 (ms);Media (ms);Fonte
+A;3;24167;21096;20912;22058,33;Tempi del driver
+B;3;22536;29021;45075;32210,67;Log del driver B_3_retry incluso
+C;3;35731;36954;89216;53967,00;Tempi del driver
