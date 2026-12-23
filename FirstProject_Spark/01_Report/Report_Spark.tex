@@ -8,6 +8,49 @@
 \geometry{top=3.5cm, bottom=3.5cm, left=2.5cm, right=2.5cm}
 
 \usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{needspace}
+\setlength{\emergencystretch}{3em}
+\usetikzlibrary{arrows.meta, positioning}
+
+% Stesso stile delle pipeline del report Hadoop
+\tikzset{
+    pbox/.style={draw=green!50!black, line width=0.8pt, rounded corners=8pt,
+        text width=6.6cm, minimum height=#1, align=left,
+        font=\scriptsize\ttfamily, inner sep=6pt},
+    pbox/.default=3.3cm,
+    parrow/.style={-{Triangle[length=2.6mm, width=4mm]},
+        line width=2.2pt, green!50!black}
+}
+\newcommand{\ptitle}[1]{{\normalfont\small\bfseries #1}\\[3pt]}
+% Serpentina: 1 -> 2, giù, 4 <- 3, giù, 5 -> 6 (titolo e testo in ogni riquadro)
+\newcommand{\sparkpipeline}[7]{%
+\begin{tikzpicture}
+\node[pbox=#1] (b1) at (0,0) {#2};
+\node[pbox=#1, right=1.4cm of b1] (b2) {#3};
+\node[pbox=#1, below=1.2cm of b2] (b3) {#4};
+\node[pbox=#1, below=1.2cm of b1] (b4) {#5};
+\node[pbox=#1, below=1.2cm of b4] (b5) {#6};
+\node[pbox=#1, right=1.4cm of b5] (b6) {#7};
+\draw[parrow] (b1) -- (b2);
+\draw[parrow] (b2) -- (b3);
+\draw[parrow] (b3) -- (b4);
+\draw[parrow] (b4) -- (b5);
+\draw[parrow] (b5) -- (b6);
+\end{tikzpicture}}
+\usepackage{listings}
+\usepackage{xcolor}
+% Stile del codice in appendice, come nel report Hadoop
+\lstset{
+    language=Java, basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!40!black}\itshape,
+    stringstyle=\color{red!60!black},
+    numbers=left, numberstyle=\tiny\color{gray},
+    frame=single, breaklines=true, showstringspaces=false,
+    tabsize=4, columns=fullflexible, keepspaces=true,
+    literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+}
 \begin{document}
 
 \begin{titlepage}
@@ -63,10 +106,12 @@
 \end{titlepage}
 
 % Numerazione del documento originale. Compilare due volte con pdfLaTeX.
-\setcounter{page}{35}
-\setcounter{section}{3}
-\setcounter{table}{11}
-\setcounter{figure}{3}
+% Prosegue dal report Hadoop: ultima sezione 4, tabella 18, figura 6.
+% La pagina presuppone che questa parte segua la Sezione 4, prima dell'appendice.
+\setcounter{page}{41}
+\setcounter{section}{4}
+\setcounter{table}{18}
+\setcounter{figure}{6}
 
 \section{Implementazione dei Job con Apache Spark}
 
@@ -145,9 +190,10 @@ eseguite nelle seguenti configurazioni:
     del gestore delle risorse Hadoop YARN.
 \end{itemize}
 
-Le prove sono state condotte
-nell'ambiente sperimentale basato
-su una singola macchina virtuale.
+Le prove sono state condotte con Apache Spark 4.3.0
+in un ambiente sperimentale basato su una singola
+macchina virtuale. Nelle configurazioni Standalone
+e YARN i dati di input sono letti da HDFS.
 
 Per ciascuno dei tre Job
 sono state effettuate tre esecuzioni
@@ -278,7 +324,8 @@ entrambi i valori sono maggiori o uguali a zero.
 Una join interna usa congiuntamente \texttt{region} e
 \texttt{category\_id}. Ogni riga viene associata soltanto
 alle categorie del proprio Paese. Le righe prive di corrispondenza
-sono escluse dal calcolo.
+sono escluse dal calcolo. La versione Hadoop usa invece un unico
+dizionario costruito da tutti i JSON.
 
 Nei JSON analizzati, gli identificativi presenti in più Paesi
 hanno lo stesso nome. L'identificativo 29 compare però solo
@@ -303,12 +350,44 @@ partizione prima della scrittura.
 
 \subsection{Pipeline e pseudocodice dei job Spark}
 
+\needspace{15cm}
 \subsubsection{Job 1: selezione dei titoli}
 
-\noindent\textbf{Pipeline.}
-Lettura CSV $\rightarrow$ filtro sui conteggi
-$\rightarrow$ selezione dei titoli $\rightarrow$ rimozione
-dei duplicati $\rightarrow$ scrittura.
+La Figura~\ref{fig:spark-job1pipeline} mostra le fasi della pipeline
+applicate ad alcuni record del file \texttt{USvideos.csv}.
+
+\begin{figure}[H]
+\centering
+\sparkpipeline{3.1cm}
+{\ptitle{1. Input (file CSV)}...,BEIRUT | Official Trailer,...,77,17,...\\
+...,BEIRUT | Official Trailer,...,326,354,...\\
+...,BEIRUT | Official Trailer,...,406,938,...\\
+...,MTB Skills - Technical Climb,...,2,3,...\\
+...,MTB Skills - Technical Climb,...,2,4,...}
+{\ptitle{2. Lettura (DataFrame)}{\normalfont\itshape (title, likes, dislikes)}\\
+(BEIRUT | Official..., 77, 17)\\
+(BEIRUT | Official..., 326, 354)\\
+(BEIRUT | Official..., 406, 938)\\
+(MTB Skills - Tech..., 2, 3)\\
+(MTB Skills - Tech..., 2, 4)}
+{\ptitle{3. filter}{\normalfont\itshape dislikes > likes; scartata 17 < 77}\\
+(BEIRUT | Official..., 326, 354)\\
+(BEIRUT | Official..., 406, 938)\\
+(MTB Skills - Tech..., 2, 3)\\
+(MTB Skills - Tech..., 2, 4)}
+{\ptitle{4. select title}BEIRUT | Official Trailer\\
+BEIRUT | Official Trailer\\
+MTB Skills - Technical Climb\\
+MTB Skills - Technical Climb}
+{\ptitle{5. distinct (shuffle)}BEIRUT | Official Trailer\\
+MTB Skills - Technical Climb}
+{\ptitle{6. Output finale}BEIRUT | Official Trailer\\
+MTB Skills - Technical Climb}
+\caption{Pipeline Spark del Job 1 su alcuni record di esempio.}
+\label{fig:spark-job1pipeline}
+\end{figure}
+
+\noindent\textbf{Pseudocodice.}
 
 \begin{verbatim}
 video <- leggi i file CSV
@@ -317,12 +396,45 @@ titoli <- seleziona la colonna title
 scrivi i titoli distinti come testo
 \end{verbatim}
 
+\needspace{15cm}
 \subsubsection{Job 2: classifica dei canali}
 
-\noindent\textbf{Pipeline.}
-Lettura CSV $\rightarrow$ raggruppamento per canale
-$\rightarrow$ conteggio $\rightarrow$ ordinamento
-$\rightarrow$ selezione dei primi cinque $\rightarrow$ scrittura.
+La Figura~\ref{fig:spark-job2pipeline} mostra le fasi della pipeline
+applicate ad alcuni record del file \texttt{USvideos.csv}.
+
+\begin{figure}[H]
+\centering
+\sparkpipeline{3.1cm}
+{\ptitle{1. Input (file CSV)}agKDPntMv-E,17.14.11,...,ESPN,...\\
+TUmyygCMMGA,17.14.11,...,Vox,...\\
+KJ12FVmumeA,17.15.11,...,ESPN,...\\
+zy0b9e40tK8,17.14.11,...,Netflix,...\\
+TUmyygCMMGA,17.15.11,...,Vox,...}
+{\ptitle{2. Lettura (DataFrame)}{\normalfont\itshape (video\_id, channel\_title)}\\
+(agKDPntMv-E, ESPN)\\
+(TUmyygCMMGA, Vox)\\
+(KJ12FVmumeA, ESPN)\\
+(zy0b9e40tK8, Netflix)\\
+(TUmyygCMMGA, Vox)}
+{\ptitle{3. groupBy + count (shuffle)}(ESPN, 2)\\
+(Netflix, 1)\\
+(Vox, 2)}
+{\ptitle{4. orderBy}{\normalfont\itshape count decrescente, poi nome}\\
+(ESPN, 2)\\
+(Vox, 2)\\
+(Netflix, 1)}
+{\ptitle{5. limit(5) + concat\_ws}{\normalfont\itshape qui i canali sono solo tre}\\
+ESPN\textbackslash t2\\
+Vox\textbackslash t2\\
+Netflix\textbackslash t1}
+{\ptitle{6. Output finale}ESPN\hspace*{2em}2\\
+Vox\hspace*{2.6em}2\\
+Netflix\hspace*{0.6em}1}
+\caption{Pipeline Spark del Job 2 su alcuni record di esempio.}
+\label{fig:spark-job2pipeline}
+\end{figure}
+
+\noindent\textbf{Pseudocodice.}
 
 \begin{verbatim}
 video <- leggi i file CSV
@@ -333,14 +445,48 @@ primi_cinque <- prendi al massimo le prime cinque righe
 scrivi nome e conteggio separati da una tabulazione
 \end{verbatim}
 
+\needspace{15cm}
 \subsubsection{Job 3: categoria con la media più alta}
 
-\noindent\textbf{Pipeline.}
-Verifica dei file per Paese $\rightarrow$ lettura CSV e JSON
-$\rightarrow$ estrazione della sigla regionale e delle categorie
-$\rightarrow$ filtro $\rightarrow$ join per Paese e identificativo
-$\rightarrow$ media per categoria $\rightarrow$ selezione
-del massimo $\rightarrow$ scrittura.
+La Figura~\ref{fig:spark-job3pipeline} mostra le fasi della pipeline
+applicate ad alcuni record del file \texttt{USvideos.csv}.
+
+\begin{figure}[H]
+\centering
+\sparkpipeline{3.9cm}
+{\ptitle{1. Input (CSV + JSON)}{\normalfont\itshape USvideos.csv}\\
+1ZAPwfrtAFY,...,24,...,2418783,...\\
+puqaWrEC7tY,...,24,...,343168,...\\
+d380meD0W0M,...,24,...,2095731,...\\
+5E4ZBSInqUU,...,10,...,687582,...\\
+n1WpP7iowLc,...,10,...,17158531,...\\
+e\_7zHm7GsYc,...,10,...,13917,...\\
+{\normalfont\itshape US\_category\_id.json}\\
+}
+{\ptitle{2. Lettura, explode, region}{\normalfont\itshape video (region, category\_id, views)}\\
+(US, 24, 2418783), (US, 24, 343168),\\
+(US, 24, 2095731), (US, 10, 687582),\\
+(US, 10, 17158531), (US, 10, 13917)\\[3pt]
+{\normalfont\itshape categorie (region, id, nome)}\\
+(US, 10, Music)\\
+(US, 24, Entertainment)}
+{\ptitle{3. filter + join}{\normalfont\itshape su (region, category\_id)}\\
+(Entertainment, 2418783)\\
+(Entertainment, 343168)\\
+(Entertainment, 2095731)\\
+(Music, 687582)\\
+(Music, 17158531)\\
+(Music, 13917)}
+{\ptitle{4. groupBy + avg (shuffle)}(Entertainment, 1619227.33...)\\
+(Music, 5953343.33...)}
+{\ptitle{5. orderBy + limit(1)}{\normalfont\itshape media massima}\\
+(Music, 5953343.33...)}
+{\ptitle{6. Output finale}Music\hspace*{1em}5953343.33...}
+\caption{Pipeline Spark del Job 3 su alcuni record di esempio.}
+\label{fig:spark-job3pipeline}
+\end{figure}
+
+\noindent\textbf{Pseudocodice.}
 
 \begin{verbatim}
 verifica una coppia CSV e JSON per ogni Paese
@@ -553,56 +699,58 @@ anche i tempi di job diversi.
 
 La Tabella~\ref{tab:hadoop-spark-confronto} confronta i tempi
 osservati con Hadoop MapReduce e Apache Spark nelle
-configurazioni Local e YARN. Tutti i valori sono espressi
-in millisecondi. Per il Job~1 Hadoop è riportata la singola
-misurazione disponibile per ciascuna combinazione.
-Gli altri valori sono medie aritmetiche di tre prove.
+configurazioni Local e YARN. Tutti i valori sono medie
+aritmetiche di tre prove, espresse in millisecondi; le medie
+Hadoop sono quelle del relativo report, arrotondate
+al millisecondo.
 
 \begin{table}[htbp]
     \centering
     \small
-    \caption{Confronto dei tempi Local e YARN (ms). Per il Job 3 Spark si usa la versione iniziale.}
+    \caption{Confronto dei tempi medi Local e YARN (ms). Per il Job 3 Spark si usa la versione iniziale.}
     \label{tab:hadoop-spark-confronto}
     \begin{tabular}{ccrrrr}
         \hline
         & & \multicolumn{2}{c}{Local} & \multicolumn{2}{c}{YARN} \\
         Job & Dataset & Hadoop & Spark & Hadoop & Spark \\
         \hline
-        1 & A & 3818    & 11068,00 & 67543    & 22251,33 \\
-        1 & B & 4627    &  9909,67 & 21952    & 19005,00 \\
-        1 & C & 5781    & 11190,33 & 43120    & 20276,67 \\
+        1 & A &  6939 & 11068,00 &  42396 & 22251,33 \\
+        1 & B & 10169 &  9909,67 &  67569 & 19005,00 \\
+        1 & C & 10724 & 11190,33 & 103695 & 20276,67 \\
         \hline
-        2 & A & 3725,33 &  7127,00 & 27890,33 & 19298,67 \\
-        2 & B & 6933,67 &  7419,67 & 58317,67 & 19170,00 \\
-        2 & C & 6498,67 &  8288,00 & 57830,67 & 23918,33 \\
+        2 & A &  6750 &  7127,00 &  46451 & 19298,67 \\
+        2 & B &  9163 &  7419,67 &  66533 & 19170,00 \\
+        2 & C & 12056 &  8288,00 & 101998 & 23918,33 \\
         \hline
-        3 & A & 4700,67 &  8421,67 & 19616,67 & 50366,67 \\
-        3 & B & 5154,67 &  9378,33 & 37852,00 & 69409,00 \\
-        3 & C & 6683,33 & 10207,67 & 25371,33 & 25973,33 \\
+        3 & A &  6979 &  8421,67 &  38495 & 50366,67 \\
+        3 & B & 10770 &  9378,33 &  60594 & 69409,00 \\
+        3 & C & 14041 & 10207,67 &  90015 & 25973,33 \\
         \hline
     \end{tabular}
 \end{table}
 
-In modalità Local, i tempi osservati con Hadoop sono
-inferiori per tutti e tre i job e per tutti i dataset.
-In modalità YARN, Spark registra tempi inferiori per i
-Job~1 e~2, mentre Hadoop registra tempi medi inferiori
-per il Job~3. Per quest'ultimo, la differenza è più
-marcata sui dataset A e B. Sul dataset C i tempi medi
-sono vicini, pari a 25,37 secondi per Hadoop e
-25,97 secondi per Spark.
+In modalità Local nessuno dei due framework prevale in tutti
+i casi. Hadoop è più veloce in quattro combinazioni su nove
+(Job~1 sui dataset A e C, Job~2 e Job~3 sul dataset A), Spark
+nelle altre cinque. I vantaggi più marcati di Spark riguardano
+il dataset C per i Job~2 e~3, con tempi inferiori di circa
+il 31\% e il 27\%. Alcune differenze sono invece contenute,
+intorno al 5\% (Job~1 sul dataset C e Job~2 sul dataset A),
+e con tre sole prove non sono significative.
 
-I risultati si riferiscono alle implementazioni del
-progetto, eseguite su una singola macchina virtuale.
-In Spark la misura comprende l'inizializzazione della
-sessione e la scrittura dell'output. Per il Job~3 Hadoop,
-l'intervallo documentato comprende la preparazione e
-l'esecuzione del job fino al suo completamento, con i
-servizi Hadoop già avviati. Il confronto descrive quindi
-i tempi complessivi osservati con i rispettivi metodi
-di misura. Per il Job~1 Hadoop, la singola prova per
-combinazione limita inoltre la valutazione della
-variabilità dei tempi.
+In modalità YARN, Spark è più veloce per i Job~1 e~2 su tutti
+i dataset, con tempi da circa 1,9 a 5,1 volte inferiori.
+Per il Job~3 Hadoop registra tempi inferiori sui dataset A e B,
+mentre sul dataset C Spark è circa 3,5 volte più veloce
+(25,97 secondi contro 90,02).
+
+I risultati si riferiscono alle implementazioni del progetto,
+eseguite su una singola macchina virtuale. I tempi Spark del
+Job~3 si riferiscono alla versione iniziale, con join sul solo
+identificativo. Entrambe le misure
+partono prima della configurazione del job (o della sessione
+Spark) e terminano a elaborazione completata, con la scrittura
+dell'output.
 
 \subsection{Verifica dei risultati tra Hadoop e Spark}
 \subsubsection{Job 1: confronto dei titoli}
@@ -619,23 +767,22 @@ I due output contengono 623 titoli distinti per il dataset~A,
 Per tutti e tre i dataset, ogni titolo presente nell'output
 Hadoop compare anche nell'output Spark e viceversa.
 
-Come esempio di output parziale, si riportano i primi
-cinque titoli distinti del dataset~A ottenuti con Spark
-in modalità Local, dopo l'ordinamento delle righe.
+Come esempio di output parziale, si riportano per il
+dataset~A gli stessi cinque titoli mostrati nel report
+Hadoop.
 
 \begin{itemize}
-    \item \#DYMY \#GALA \#URODZINY
-    \item \#MeToo Backlash \textbar{} January 17, 2018 Act 1
-          \textbar{} Full Frontal on TBS
-    \item \#NA \.{Z}YWO \#DYMY ! NOCNE SPANIE !!!!
-    \item \#NA \.{Z}YWO SZOK BOMBA ! POLICJA
-          \#WIELKANOC \#\'{S}WI\k{E}TA
-    \item \#ProudToCreate: Pride 2018
+    \item 2 Grande Vanilla Lowfat Latte to Go
+    \item Amy Schumer Goes Behind the Scenes at SNL
+    \item Amy Schumer Is Ready to Host the Best SNL Yet
+    \item Anita Latifi - Bleib so (Official Video)
+    \item Anne Will: Wie antisemitisch ist Deutschland heute ?
 \end{itemize}
+
 \subsubsection{Job 2: confronto delle classifiche dei canali}
 
 I risultati Spark in modalità Local coincidono con quelli
-della relazione Hadoop del 30 novembre 2026 per posizione,
+della relazione Hadoop per posizione,
 nome del canale e numero di presenze. Di seguito si riportano
 le cinque posizioni per ciascun gruppo.
 
@@ -697,17 +844,27 @@ titoli del Job~1, delle classifiche e dei conteggi del
 Job~2 e della categoria individuata dal Job~3, con
 medie coincidenti a due decimali.
 
-Il confronto dei tempi considera la versione iniziale del Job~3 Spark.
-Nell'ambiente sperimentale, costituito da una singola
-macchina virtuale, Hadoop ha registrato tempi inferiori
-in modalità Local per tutti e tre i job. Con YARN,
-Spark ha registrato tempi inferiori per i Job~1 e~2,
-mentre Hadoop ha registrato tempi medi inferiori
-per il Job~3.
+Nell'ambiente sperimentale, costituito da una singola macchina
+virtuale, e considerando la versione iniziale del Job~3 Spark,
+in modalità Local il confronto dei tempi è equilibrato:
+Hadoop è più veloce in quattro casi su nove e Spark in cinque,
+con un vantaggio di Spark sul dataset più grande per i Job~2
+e~3. Con YARN, Spark registra tempi inferiori in sette casi
+su nove; fanno eccezione i dataset A e B del Job~3.
 
-Queste osservazioni riguardano le implementazioni e
-le configurazioni provate. Nell'interpretare le
-differenze occorre considerare gli intervalli misurati
-dai programmi e la disponibilità di una sola prova
-Hadoop per combinazione nel Job~1.
+Queste osservazioni riguardano le implementazioni e le
+configurazioni provate, con tre ripetizioni per combinazione
+e una variabilità talvolta rilevante tra le singole prove.
+
+\appendix
+% L'appendice A è quella del report Hadoop
+\setcounter{section}{1}
+\section{Codice sorgente Spark}
+
+Si riporta il codice sorgente dei tre job Spark.
+
+\subsection{Job 1}
+\lstinputlisting[title=Job1Spark.java]{C:/Users/aless/Documents/Big Data/ciao-hadoop/FirstProject_Spark/02_Apache_Spark/src/main/java/com/BigData/Job1Spark.java}
+\lstinputlisting[title=Job2Spark.java]{C:/Users/aless/Documents/Big Data/ciao-hadoop/FirstProject_Spark/02_Apache_Spark/src/main/java/com/BigData/Job2Spark.java}
+\lstinputlisting[title=Job3Spark.java]{C:/Users/aless/Documents/Big Data/ciao-hadoop/FirstProject_Spark/02_Apache_Spark/src/main/java/com/BigData/Job3Spark.java}
 \end{document}
